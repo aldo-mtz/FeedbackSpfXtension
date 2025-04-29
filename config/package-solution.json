@@ -1,9 +1,9 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
   "solution": {
-    "name": "react-application-injectcss-client-side-solution",
+    "name": "PortalWebData-Estilos-Infoavan",
     "id": "1a07c460-c268-4569-beff-579c18de692b",
-    "version": "1.5.6.10",
+    "version": "1.5.7.1",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,
