@@ -18,16 +18,30 @@ import {
   PrimaryButton,
   DefaultButton
 } from '@fluentui/react';
+import launcherLogoUrl from '../assets/sovereignlogo_s.png';
 
 export interface IFeedbackPanelProps {
   sp: SPFI;
 }
 
-const launcherLogoUrl: string = 'https://<tenant>.sharepoint.com/sites/<site>/SiteAssets/sovereignlogo_s.png';
 const assignedToStorageKey: string = 'spfx.feedback.assignedTo';
+
+const defaultStickyCategories: Array<{ name: string; color: string; order: number }> = [
+  { name: 'General', color: '#FFF59D', order: 1 },
+  { name: 'Issue', color: '#FFCCBC', order: 2 },
+  { name: 'Question', color: '#BBDEFB', order: 3 },
+  { name: 'Idea', color: '#C8E6C9', order: 4 },
+  { name: 'Blocked', color: '#E1BEE7', order: 5 }
+];
 
 interface IUserPersona extends IPersonaProps {
   userId: number;
+}
+
+interface ICategoryOption {
+  key: string;
+  text: string;
+  color: string;
 }
 
 const peoplePickerSuggestionsProps: IBasePickerSuggestionsProps = {
@@ -42,11 +56,43 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
   const [errorMessage, setErrorMessage] = React.useState<string>('');
   const [successMessage, setSuccessMessage] = React.useState<string>('');
+  const [isLauncherLogoBroken, setIsLauncherLogoBroken] = React.useState<boolean>(false);
+  const [categoryOptions, setCategoryOptions] = React.useState<ICategoryOption[]>([]);
+  const [categoryColorMap, setCategoryColorMap] = React.useState<Record<string, string>>({});
+  const [selectedCategoryKey, setSelectedCategoryKey] = React.useState<string | undefined>(undefined);
   const [pastedImages, setPastedImages] = React.useState<File[]>([]);
   const [imagePreviewUrls, setImagePreviewUrls] = React.useState<string[]>([]);
   const [feedbackVisible, setFeedbackVisible] = React.useState<boolean>(false);
   const hasSubmitted: boolean = successMessage.length > 0;
   const escapeODataValue = (value: string): string => value.replace(/'/g, "''");
+
+  const normalizeHexColor = (colorValue: string): string | undefined => {
+    const normalized: string = colorValue.trim();
+    const hexValue: string = normalized.charAt(0) === '#' ? normalized : `#${normalized}`;
+    return /^#[0-9a-fA-F]{6}$/.test(hexValue) ? hexValue.toUpperCase() : undefined;
+  };
+
+  const toReadableStickyTone = (baseHexColor: string): string => {
+    const safeHexColor: string | undefined = normalizeHexColor(baseHexColor);
+    if (!safeHexColor) {
+      return '#FFFFFF';
+    }
+
+    const red: number = parseInt(safeHexColor.substring(1, 3), 16);
+    const green: number = parseInt(safeHexColor.substring(3, 5), 16);
+    const blue: number = parseInt(safeHexColor.substring(5, 7), 16);
+
+    // Blend with white so custom colors remain readable with dark text.
+    const blendedRed: number = Math.round((red * 0.32) + (255 * 0.68));
+    const blendedGreen: number = Math.round((green * 0.32) + (255 * 0.68));
+    const blendedBlue: number = Math.round((blue * 0.32) + (255 * 0.68));
+
+    return `rgb(${blendedRed}, ${blendedGreen}, ${blendedBlue})`;
+  };
+
+  const selectedCategoryColor: string | undefined = selectedCategoryKey ? categoryColorMap[selectedCategoryKey] : undefined;
+  const selectedCategoryLabel: string = selectedCategoryKey || 'None';
+  const panelBackgroundColor: string = selectedCategoryColor ? toReadableStickyTone(selectedCategoryColor) : '#FFFFFF';
 
   React.useEffect(() => {
     return () => {
@@ -73,6 +119,65 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
 
     checkFeedbackAccess().catch((error) => {
       console.warn('Feedback access check failed.', error);
+    });
+  }, [props.sp]);
+
+  React.useEffect(() => {
+    const loadCategories = async (): Promise<void> => {
+      try {
+        const items: Array<{ Title: string; CategoryColor?: string; SortOrder?: number }> = await props.sp.web.lists
+          .getByTitle('UATFeedbackCategories')
+          .items
+          .select('Title', 'CategoryColor', 'SortOrder')
+          .orderBy('SortOrder', true)
+          .top(5)();
+
+        const cleaned = items
+          .map((item) => ({
+            name: (item.Title || '').trim(),
+            color: normalizeHexColor(item.CategoryColor || ''),
+            order: typeof item.SortOrder === 'number' ? item.SortOrder : 999
+          }))
+          .filter((item) => item.name.length > 0 && !!item.color)
+          .sort((left, right) => left.order - right.order)
+          .slice(0, 5);
+
+        const source = cleaned.length > 0
+          ? cleaned.map((item) => ({ name: item.name, color: item.color as string }))
+          : defaultStickyCategories.map((item) => ({ name: item.name, color: item.color }));
+
+        const options: ICategoryOption[] = source.map((item) => ({
+          key: item.name,
+          text: item.name,
+          color: item.color
+        }));
+
+        const colorMap: Record<string, string> = source.reduce((accumulator, item) => {
+          accumulator[item.name] = item.color;
+          return accumulator;
+        }, {} as Record<string, string>);
+
+        setCategoryOptions(options);
+        setCategoryColorMap(colorMap);
+      } catch (error) {
+        const fallbackOptions: ICategoryOption[] = defaultStickyCategories.map((item) => ({
+          key: item.name,
+          text: item.name,
+          color: item.color
+        }));
+        const fallbackColorMap: Record<string, string> = defaultStickyCategories.reduce((accumulator, item) => {
+          accumulator[item.name] = item.color;
+          return accumulator;
+        }, {} as Record<string, string>);
+
+        setCategoryOptions(fallbackOptions);
+        setCategoryColorMap(fallbackColorMap);
+        console.warn('Could not load UATFeedbackCategories. Using fallback category palette.', error);
+      }
+    };
+
+    loadCategories().catch((error) => {
+      console.warn('Category load failed.', error);
     });
   }, [props.sp]);
 
@@ -152,6 +257,7 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
     setFeedbackText('');
     setPastedImages([]);
     setImagePreviewUrls([]);
+    setSelectedCategoryKey(undefined);
     setErrorMessage('');
     setSuccessMessage('');
   };
@@ -197,6 +303,10 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
         PageURL: pageUrl,
         PageTitle: pageTitle
       };
+
+      if (selectedCategoryKey) {
+        itemPayload.Category = selectedCategoryKey;
+      }
 
       if (selectedPerson) {
         itemPayload.AssignedToId = selectedPerson.userId;
@@ -260,16 +370,21 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
           cursor: 'pointer'
         }}
       >
-        <img
-          src={launcherLogoUrl}
-          alt="Sovereign logo"
-          style={{
-            width: 42,
-            height: 42,
-            objectFit: 'contain',
-            display: 'block'
-          }}
-        />
+        {!isLauncherLogoBroken ? (
+          <img
+            src={launcherLogoUrl}
+            alt="Sovereign logo"
+            onError={() => setIsLauncherLogoBroken(true)}
+            style={{
+              width: 42,
+              height: 42,
+              objectFit: 'contain',
+              display: 'block'
+            }}
+          />
+        ) : (
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#005a9e' }}>FB</span>
+        )}
       </button>
 
       <Panel
@@ -284,6 +399,16 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
           overlay: {
             backgroundColor: 'transparent'
           },
+          header: {
+            paddingTop: 16,
+            paddingLeft: 18,
+            paddingRight: 18
+          },
+          content: {
+            paddingLeft: 18,
+            paddingRight: 18,
+            paddingTop: 0
+          },
           main: {
             width: 'min(460px, calc(100vw - 24px))',
             maxWidth: 'calc(100vw - 24px)',
@@ -296,11 +421,13 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
             top: 'auto',
             left: 'auto',
             borderRadius: 12,
+            backgroundColor: panelBackgroundColor,
             overflow: 'hidden',
-            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.22)'
+            boxShadow: '0 16px 48px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.18)'
           },
           contentInner: {
-            paddingBottom: 20
+            paddingTop: 0,
+            paddingBottom: 14
           }
         }}
       >
@@ -311,14 +438,15 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
         ) : (
           <>
             <div onPaste={onPaste}>
-              <div style={{ marginBottom: 10 }}>
-                <div style={{ marginBottom: 6, fontWeight: 600, fontSize: 12 }}>Assigned to</div>
+              <div style={{ marginBottom: 8 }}>
+                <div style={{ marginBottom: 4, fontWeight: 600, fontSize: 12 }}>Assigned to</div>
                 <NormalPeoplePicker
                   onResolveSuggestions={(filterText) => searchPeople(filterText)}
                   onEmptyResolveSuggestions={() => Promise.resolve([])}
                   selectedItems={assignedToPeople}
                   onChange={(items) => {
-                    const pickedItems: IUserPersona[] = ((items || []).map((item) => {
+                    const safeItems: IPersonaProps[] = (items || []).filter((item): item is IPersonaProps => !!item);
+                    const pickedItems: IUserPersona[] = (safeItems.map((item) => {
                       const typedItem = item as IUserPersona;
                       if (typeof typedItem.userId === 'number') {
                         return typedItem;
@@ -328,7 +456,7 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
                       return {
                         ...item,
                         userId: isNaN(fallbackId) ? 0 : fallbackId,
-                        id: item.id
+                        id: item.id || ''
                       } as IUserPersona;
                     })).filter((item) => item.userId > 0);
                     setAssignedToPeople(pickedItems.slice(0, 1));
@@ -352,7 +480,7 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
                 label="Your feedback"
                 multiline
                 autoAdjustHeight
-                rows={5}
+                rows={4}
                 value={feedbackText}
                 onChange={(_, newValue) => {
                   setFeedbackText(newValue || '');
@@ -363,11 +491,75 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
                 placeholder="Write your feedback. You can paste screenshots with Ctrl+V."
                 disabled={isSaving}
               />
+
+              <div style={{ marginTop: 8 }}>
+                <div style={{ marginBottom: 6, fontWeight: 600, fontSize: 12 }}>Category (optional)</div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    flexWrap: 'wrap'
+                  }}
+                >
+                  <div
+                    role="radiogroup"
+                    aria-label="Category"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0,
+                      border: '1px solid rgba(0, 0, 0, 0.12)',
+                      backgroundColor: 'rgba(255, 255, 255, 0.55)',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {categoryOptions.map((option) => {
+                      const isSelected: boolean = selectedCategoryKey === option.key;
+
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          aria-label={option.text}
+                          title={option.text}
+                          disabled={isSaving}
+                          onClick={() => {
+                            setSelectedCategoryKey(option.key);
+                          }}
+                          style={{
+                            width: 54,
+                            height: 28,
+                            border: 'none',
+                            borderRight: '1px solid rgba(0, 0, 0, 0.08)',
+                            backgroundColor: option.color,
+                            cursor: isSaving ? 'default' : 'pointer',
+                            boxShadow: isSelected ? 'inset 0 0 0 2px #323130' : 'none'
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <div
+                    style={{
+                      minWidth: 92,
+                      fontSize: 13,
+                      color: '#323130',
+                      fontWeight: 600
+                    }}
+                  >
+                    {selectedCategoryLabel}
+                  </div>
+                </div>
+              </div>
             </div>
 
             {imagePreviewUrls.length > 0 && (
-              <div style={{ marginTop: 12 }}>
-                <div style={{ marginBottom: 8, fontWeight: 600 }}>Screenshots</div>
+              <div style={{ marginTop: 10 }}>
+                <div style={{ marginBottom: 6, fontWeight: 600 }}>Screenshots</div>
                 <div
                   style={{
                     display: 'grid',
@@ -419,12 +611,12 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
             )}
 
             {errorMessage && (
-              <div style={{ color: '#a4262c', marginTop: 12 }}>
+              <div style={{ color: '#a4262c', marginTop: 10 }}>
                 {errorMessage}
               </div>
             )}
 
-            <div style={{ marginTop: 16, display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
               <PrimaryButton
                 text={isSaving ? 'Submitting...' : 'Submit'}
                 onClick={submitFeedback}
@@ -441,6 +633,27 @@ export default function FeedbackPanel(props: IFeedbackPanelProps): React.ReactEl
                 disabled={isSaving}
                 styles={{ root: { marginLeft: 'auto' } }}
               />
+            </div>
+
+            <div
+              style={{
+                marginTop: 8,
+                fontSize: 11,
+                color: '#605e5c',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}
+            >
+              StickyNote UAT developed by{' '}
+              <a
+                href="https://sovereignsp.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#005a9e', textDecoration: 'none', fontWeight: 600 }}
+              >
+                SovereignSP.com
+              </a> for SharePoint Hackathon 2026. 
             </div>
           </>
         )}

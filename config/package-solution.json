@@ -1,25 +1,25 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
   "solution": {
-    "name": "SovereignSp-Feedback-Extension",
+    "name": "SovereignSp-StickyNote-UAT",
     "id": "1a07c460-c268-4569-beff-579c18de692b",
-    "version": "1.5.7.1",
+    "version": "1.6.2.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,
     "developer": {
-      "name": "",
-      "privacyUrl": "",
-      "termsOfUseUrl": "",
-      "websiteUrl": "",
+      "name": "Sovereign SP",
+      "privacyUrl": "https://sovereignsp.com",
+      "termsOfUseUrl": "https://sovereignsp.com",
+      "websiteUrl": "https://sovereignsp.com",
       "mpnId": "Undefined-1.20.0"
     },
     "metadata": {
       "shortDescription": {
-        "default": "SovereignSp.com Feedback Extension for SharePoint"
+        "default": "StickyNote UAT for SharePoint"
       },
       "longDescription": {
-        "default": "A SharePoint Framework Application Customizer that adds a floating feedback panel, allowing authorized users to submit text and screenshots to a SharePoint list."
+        "default": "Sovereign StickyNote UAT is a SharePoint Framework Application Customizer that adds a floating feedback panel for UAT comments, assignments, and screenshots."
       },
       "screenshotPaths": [],
       "videoUrl": "",
@@ -27,10 +27,10 @@
     },    
     "features": [
       {
-        "title": "SovereignSp.com - Feedback Extension",
-        "description": "Adds a floating feedback panel to every SharePoint page, allowing authorized users to submit text and screenshots to a SharePoint list.",
+        "title": "Sovereign StickyNote UAT for SharePoint Hackathon 2026",
+        "description": "Adds a floating feedback panel to SharePoint pages so authorized users can submit UAT notes and screenshots. Developed by SovereignSP.com.",
         "id": "0ae57eb6-3fff-45f6-8cdf-c91d38095bf2",
-        "version": "1.2.0.0",
+        "version": "1.2.2.0",
         "assets": {
           "elementManifests": [
             "elements.xml",
@@ -41,6 +41,6 @@
     ]
   },
   "paths": {
-    "zippedPackage": "solution/sovereignsp-feedback-extension.sppkg"
+    "zippedPackage": "solution/sovereignsp-stickynote-uat.sppkg"
   }
 }
