@@ -1,135 +1,140 @@
-# SPFx Applications Customizer CSS Injection
+# Feedback Extension
 
-## Summary
-
-This sample shows how to inject a custom Cascading Style Sheet (CSS) on modern pages.
-
-![Sample super ugly CSS to illustrate custom CSS injection](./assets/sampleresults.png)
-
-> **Note**: This code is provided as a sample only. Keep in mind that Microsoft may change page elements and styles at any time, rendering your custom CSS useless. It is preferable to use well-known HTML element placeholders.
-
-When you need to make minor cosmetic changes to modern pages (e.g.:  match your corporate branding guidelines) and cannot use placeholders,you can create a custom CSS and inject on every modern page.
-
-In this example, we deploy the CSS in a shared location; this allows us to change the CSS file at any time without re-deploying or re-configuring the application customizer.
-
-You can deploy the application customizer with different settings to point to different CSS files.
-
-Please refrain from making drastic changes that may negatively impact your users' experience. If you experience issues with modern pages, please try disabling the extension before calling Microsoft Support to ensure that the issue isn't caused by your custom CSS.
-
-## Used SharePoint Framework Version
-
-![SPFx v1.20.0](https://img.shields.io/badge/SPFx-1.20-green.svg)
-
-## Applies to
-
-* [SharePoint Framework Extensions](https://dev.office.com/sharepoint/docs/spfx/extensions/overview-extensions)
-* [Office 365 developer tenant](http://dev.office.com/sharepoint/docs/spfx/set-up-your-developer-tenant)
-
-## Solution
-
-| Solution                           | Author(s)                                                          |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| react-application-injectcss        | Hugo Bernier ([Tahoe Ninjas](http://tahoeninjas.blog), @bernierh)     |
-| react-application-injectcss@v1.3.0 | Thomas Daly (MVP, [@\_tomdaly\_](https://www.twitter.com/_tomdaly_)) |
-
-## Version history
-
-| Version | Date             | Comments             |
-| ------- | ---------------- | -------------------- |
-| 1.0.0   | 07 May, 2018     | Initial release      |
-| 1.1.0   | 18 October, 2018 | Updated to SPFx 1.6  |
-| 1.2.0   | 28 March, 2018   | Updated to SPFx 1.8  |
-| 1.3.0   | 01 October, 2024 | Updated to SPFx 1.20 |
-
-## Disclaimer
-
-**THIS CODE IS PROVIDED *AS IS* WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF FITNESS FOR A PARTICULAR PURPOSE, MERCHANTABILITY, OR NON-INFRINGEMENT.**
+A SharePoint Framework (SPFx) Application Customizer that adds a floating feedback panel to every SharePoint page. Authorized users can submit text feedback and paste screenshots directly from the browser, which are saved as list items (with image attachments) in a SharePoint list.
 
 ---
 
-## Minimal Path to Awesome
-
-### Prepare the assets
-
-1. create a custom CSS file that meets your needs. For example, this CSS will change the feedback button's background color to orange.
-
-```CSS
-.sitePage-uservoice-button {
-  background-color: orange;
- }
-```
-
-2. Upload the CSS file as `custom.css` to your `Site Assets` of the root site collection (i.e.: `https://<yourtenant>.sharepoint.com/SiteAssets/Forms/AllItems.aspx`).
-3. Navigate to your site. Your custom CSS should be applied.
-
-For example, the CSS provided above will make the feedback button appear as follows:
-![Orange Feedback](./assets/orangeisthenewfeedback.png)
-
-### Build the solution
-
-1. Clone repo
-2. Ryn `npm install`
-3. Run `gulp bundle --ship`
-4. Run `gulp package-solution --ship`
-
-### Manual deployment
-
-1. Upload the `react-application-injectcss.sppkg` from the `sharepoint` folder to your App catalog.
-2. When prompted to deploy to all sites, choose the option that suits your needs.
-
-### Automated deployment
-
-**NOTE** as of Sept 9th, 2024 to run the PnP PowerShell Cmdlets you must [register an Entra ID Application](https://pnp.github.io/powershell/articles/registerapplication.html) to use to run the cmdlets
-
-1. If you have not done so already, install the [PnP PowerShell Cmdlets](https://aka.ms/sppnp-powershell)
-2. Edit the `DeployApplicationCustomizer.ps1` file and change the `$tenantUrl` variable to point to your tenant.
-3. From a PowerShell console, run the `DeployApplicationCustomizer.ps1` script to automatically deploy to all sites.
-4. You will be prompted to enter your credentials.
-5. After providing your credentials, the extension will be deployed
-
-## Changing the CSS location
-
-To simplify deployment, the extension looks for a `custom.css` in your tenant's root `Site Assets`. If you wish to use a different CSS name and location, use one of the following approaches:
-
-### In the solution
-
-This approach will change the default css location in the solution so that it will automatically load your custom CSS when the extension is deployed.
-
-Note that if you intend to deploy this extension tenant-wide, your custom CSS URL should be an absolute URL or a server-relative URL.
-
-1. Locate the `elements.xml` file, in the `sharepoint` > `assets` folder
-2. Change the `ClientSideComponentProperties` to point to your custom CSS URL.
-3. Run `gulp bundle --ship`
-4. Run `gulp package-solution --ship`
-5. Upload the `react-application-injectcss.sppkg` from the `sharepoint` folder to your App catalog.
-6. When prompted to deploy to all sites, choose the option that suits your needs.
-
-### Using automated deployment
-
-This approach allows you to override the CSS location by configuring the extension properties as the extension is activated.
-
-1. Edit the `EnableApplicationCustomizer.ps1` file and change the `$tenantUrl` variable to point to your tenant.
-2. In the same file, change the `$customCSSUrl` variable to point to your custom CSS URL.
-3. From a PowerShell console, run the `EnableApplicationCustomizer.ps1` script to automatically deploy to all sites.
-4. You will be prompted to enter your credentials.
-5. After providing your credentials, the extension will be deployed using your custom CSS URL.
-
-## Disabling the extension
-
-1. Edit the `DisableApplicationCustomizer.ps1` file and change the `$tenantUrl` variable to point to your tenant.
-2. From a PowerShell console, run the `DisableApplicationCustomizer.ps1` script to automatically deploy to all sites.
-3. You will be prompted to enter your credentials.
-4. If prompted to remove the application, choose Yes.
-5. The extension will be removed.
-
-If you wish to do so, you can remove the solution package from your tenant's app catalog after the extension has been de-activated.
-
 ## Features
 
-Sample SharePoint Framework Application Customizer which injects a custom CSS in the HTML header.
+- **Floating feedback button** — a fixed circular button appears in the bottom-right corner of every page for authorized users.
+- **Feedback panel** — clicking the button opens a Fluent UI panel where users can:
+  - Enter free-text feedback.
+  - Assign feedback to a person via a people picker (backed by SharePoint site users).
+  - Paste screenshots/images directly from the clipboard.
+  - Submit the feedback, which creates an item in the `UATFeedback` list with any pasted images attached.
+- **Access control** — the button and panel are only shown to users listed in the `UATUsers` list with `FeedbackEnabled` set to `1`.
+- **Session persistence** — the last "Assigned To" selection is remembered for the browser session.
 
-This sample illustrates the following concepts on top of the SharePoint Framework:
+---
 
-* HTML manipulation
+## Screenshots
 
-<img src="https://m365-visitor-stats.azurewebsites.net/sp-dev-fx-extensions/samples/react-application-injectcss" />
+### Floating feedback button on a SharePoint page
+
+The extension adds a circular logo button fixed to the bottom-right corner of every page. It is only visible to users who have been granted access via the `UATUsers` list.
+
+![Feedback button on a SharePoint page](assets/image1.png)
+
+### Feedback panel
+
+Clicking the button opens a panel where the user can assign the feedback to a colleague, type a description, and paste any screenshots from the clipboard before submitting.
+
+![Feedback submission panel](assets/image2.png)
+
+---
+
+## SharePoint Resources Required
+
+The following SharePoint resources must exist in the target site before deploying the extension.
+
+### Launcher Logo Image
+
+The feedback button displays a logo image uploaded to the site's **SiteAssets** library.
+
+| Property  | Value                    |
+|-----------|--------------------------|
+| Library   | `SiteAssets`             |
+| File name | `sovereignlogo_s.png`    |
+| Dimensions | 42 × 42 px (recommended) |
+
+To use your own image, upload it to `SiteAssets` and update the `launcherLogoUrl` constant in [src/extensions/injectCss/components/FeedbackPanel.tsx](src/extensions/injectCss/components/FeedbackPanel.tsx):
+
+```ts
+const launcherLogoUrl: string = 'https://<tenant>.sharepoint.com/sites/<site>/SiteAssets/<your-image>.png';
+```
+
+---
+
+### Lists
+
+#### `UATFeedback`
+Stores submitted feedback items.
+
+| Column        | Type            | Notes                                      |
+|---------------|-----------------|--------------------------------------------|
+| `Title`       | Single line text | The feedback text (or `"Screenshot Feedback"` if empty). |
+| `PageURL`     | Single line text | URL of the page the feedback was submitted from. |
+| `PageTitle`   | Single line text | Browser page title at time of submission.  |
+| `AssignedToId`| Person or Group | ID of the assigned user (optional).       |
+
+> Attachments must be enabled on this list (they are enabled by default).
+
+#### `UATUsers`
+Controls which users can see the feedback button.
+
+| Column            | Type            | Notes                                        |
+|-------------------|-----------------|----------------------------------------------|
+| `UserId`          | Person or Group | The SharePoint user to grant access to.      |
+| `FeedbackEnabled` | Yes/No (Boolean)| Set to `Yes`/`1` to show the feedback panel. |
+
+---
+
+## Build & Deploy
+
+### Prerequisites
+
+- Node.js `>=16.13.0 <17.0.0` or `>=18.17.1 <19.0.0`
+- A SharePoint Online tenant with an App Catalog
+
+### Install dependencies
+
+```powershell
+npm install
+```
+
+### Build for development
+
+```powershell
+gulp bundle
+```
+
+### Build for production
+
+```powershell
+gulp bundle --ship
+gulp package-solution --ship
+```
+
+The packaged solution file will be output to:
+
+```
+sharepoint/solution/sovereignsp-feedback-extension.sppkg
+```
+
+### Deploy
+
+1. Upload `sovereignsp-feedback-extension.sppkg` to your tenant or site-collection App Catalog.
+2. Deploy and enable the app on the target site.
+3. Because `skipFeatureDeployment` is `true` in `package-solution.json`, the extension is automatically registered tenant-wide. To scope it to a specific site, disable that setting and activate the feature manually.
+
+---
+
+## Local Development
+
+```powershell
+gulp serve
+```
+
+This starts a local dev server and launches the SharePoint Workbench for testing.
+
+---
+
+## Solution Details
+
+| Property               | Value                                    |
+|------------------------|------------------------------------------|
+| Solution name          | `SovereignSp-Feedback-Extension`         |
+| Package name           | `sovereignsp-feedback-extension.sppkg`   |
+| Component ID           | `5a1fcffd-dfeb-4844-b478-1feb4325a5a7`  |
+| SPFx version           | `1.20.0`                                 |
+| Tenant-wide deployment | Yes (`skipFeatureDeployment: true`)      |
