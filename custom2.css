@@ -1,0 +1,7 @@
+/* Hide SharePoint top suite navigation bar */
+#SuiteNavWrapper, 
+#sp-appBar 
+ {
+    display: none !important;
+}
+
