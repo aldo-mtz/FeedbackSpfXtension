@@ -26,8 +26,6 @@ export default class InjectCssApplicationCustomizer
   public async onInit(): Promise<void> {
     Log.info(LOG_SOURCE, `Initialized ${strings.Title}`);
 
-    this._injectCss();
-
     const sp = spfi().using(SPFx(this.context));
 
     this._hostElement = document.createElement('div');
@@ -51,23 +49,4 @@ export default class InjectCssApplicationCustomizer
     }
   }
 
-  private _injectCss(): void {
-    const lowerUrl: string = document.location.href.toLowerCase();
-    if (lowerUrl.indexOf('ode=edit') !== -1 || lowerUrl.indexOf('ssp') !== -1 || lowerUrl.indexOf('_layouts') !== -1) {
-      return;
-    }
-
-    const cssUrlSite: string = `${window.location.origin}/sites/TestingAldo/SiteAssets/custom2.css`;
-
-    try {
-      const head: HTMLElement = document.getElementsByTagName('head')[0] || document.documentElement;
-      const customStyle: HTMLLinkElement = document.createElement('link');
-      customStyle.href = cssUrlSite;
-      customStyle.rel = 'stylesheet';
-      customStyle.type = 'text/css';
-      head.insertAdjacentElement('beforeend', customStyle);
-    } catch (error) {
-      console.error(`Failed to load css: ${cssUrlSite}`, error);
-    }
-  }
 }

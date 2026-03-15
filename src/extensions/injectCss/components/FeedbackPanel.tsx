@@ -23,7 +23,7 @@ export interface IFeedbackPanelProps {
   sp: SPFI;
 }
 
-const launcherLogoUrl: string = 'https://ausej.sharepoint.com/sites/TestingAldo/SiteAssets/sovereignlogo_s.png';
+const launcherLogoUrl: string = 'https://<tenant>.sharepoint.com/sites/<site>/SiteAssets/sovereignlogo_s.png';
 const assignedToStorageKey: string = 'spfx.feedback.assignedTo';
 
 interface IUserPersona extends IPersonaProps {

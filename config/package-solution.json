@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
   "solution": {
-    "name": "PortalWebData-Estilos-Infoavan",
+    "name": "SovereignSp-Feedback-Extension",
     "id": "1a07c460-c268-4569-beff-579c18de692b",
     "version": "1.5.7.1",
     "includeClientSideAssets": true,
@@ -16,10 +16,10 @@
     },
     "metadata": {
       "shortDescription": {
-        "default": "react-application-injectcss description"
+        "default": "SovereignSp.com Feedback Extension for SharePoint"
       },
       "longDescription": {
-        "default": "react-application-injectcss description"
+        "default": "A SharePoint Framework Application Customizer that adds a floating feedback panel, allowing authorized users to submit text and screenshots to a SharePoint list."
       },
       "screenshotPaths": [],
       "videoUrl": "",
@@ -27,8 +27,8 @@
     },    
     "features": [
       {
-        "title": "Inject CSS Infoavan Portal DATA",
-        "description": "Si este feature está activo, injecta estilos al sitio. estos se agregan en el archivo /SiteAssets/custom2.css",
+        "title": "SovereignSp.com - Feedback Extension",
+        "description": "Adds a floating feedback panel to every SharePoint page, allowing authorized users to submit text and screenshots to a SharePoint list.",
         "id": "0ae57eb6-3fff-45f6-8cdf-c91d38095bf2",
         "version": "1.2.0.0",
         "assets": {
@@ -41,6 +41,6 @@
     ]
   },
   "paths": {
-    "zippedPackage": "solution/react-application-injectcss.sppkg"
+    "zippedPackage": "solution/sovereignsp-feedback-extension.sppkg"
   }
 }
