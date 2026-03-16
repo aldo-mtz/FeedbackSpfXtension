@@ -1,11 +1,11 @@
 # StickyNote UAT
 
-![StickyNote UAT showcase](assets/Gemini_Generated_Image_q0vtkzq0vtkzq0vt.png)
+![StickyNote UAT with Copilot integration](assets/Screenshot%202026-03-16%20173757.png)
 
 Developed by **Sovereign SP**.
 Company website: https://sovereignsp.com
 
-A SharePoint Framework (SPFx) Application Customizer that adds a floating feedback panel to every SharePoint page. Authorized users can submit text feedback and paste screenshots directly from the browser, which are saved as list items (with image attachments) in a SharePoint list.
+A SharePoint Framework (SPFx) Application Customizer that adds a floating, AI-powered feedback panel to every SharePoint page. Authorized users can submit text feedback and paste screenshots directly from the browser, which are saved as list items (with image attachments) in a SharePoint list. Users with a Microsoft 365 Copilot license can also get an on-demand AI summary of open feedback items with prioritization insights.
 
 ---
 
@@ -19,6 +19,8 @@ A SharePoint Framework (SPFx) Application Customizer that adds a floating feedba
   - Paste screenshots/images directly from the clipboard.
   - Submit the feedback, which creates an item in the `UATFeedback` list with any pasted images attached.
 - **Access control** — the button and panel are only shown to users listed in the `UATUsers` list with `FeedbackEnabled` set to `1`.
+- **Copilot AI summary** — users with `CopilotSummaryEnabled` set to `Yes` see a collapsible section that queries Microsoft 365 Copilot (via Graph beta) for a prioritized summary of open feedback items. The query runs on-demand (click to expand), not on page load.
+- **Copilot error handling** — if the user lacks a Copilot license or permissions are missing, the error is displayed inline with a pink background instead of failing silently.
 - **Session persistence** — the last "Assigned To" selection is remembered for the browser session.
 
 ---
@@ -38,6 +40,12 @@ Clicking the button opens a panel where the user can assign the feedback to a co
 The **Category** field is displayed as a row of color swatches — one per category defined in the `UATFeedbackCategories` list. Clicking a swatch selects that category and highlights it with a border; the selected category name is shown immediately to the right of the swatches. Clicking the same swatch again does not deselect it; use **Clear** to reset the form. The panel background color updates to a softened tint of the selected category color.
 
 ![Feedback submission panel](assets/image2.png)
+
+### Copilot AI summary (on-demand)
+
+When `CopilotSummaryEnabled` is set to `Yes` for a user in the `UATUsers` list, a collapsible "Copilot — Open Items" section appears at the top of the panel. Clicking it triggers a Microsoft 365 Copilot query that summarizes all open feedback items with prioritization insights. If the user lacks a Copilot license, a clear error message is shown instead.
+
+![Copilot summary panel](assets/Screenshot%202026-03-16%20173757.png)
 
 ---
 
@@ -68,6 +76,7 @@ Controls which users can see the feedback button.
 |-------------------|-----------------|----------------------------------------------|
 | `UserId`          | Person or Group | The SharePoint user to grant access to.      |
 | `FeedbackEnabled` | Yes/No (Boolean)| Set to `Yes`/`1` to show the feedback panel. |
+| `CopilotSummaryEnabled` | Yes/No (Boolean) | Set to `Yes` to show the Copilot AI summary section in the panel. |
 
 #### `UATFeedbackCategories`
 Defines category names and sticky-note colors used in the panel dropdown.
@@ -83,6 +92,27 @@ Notes:
 - Clicking a swatch selects the category and displays its name to the right of the swatches.
 - If no category list is found, the extension uses a built-in fallback palette.
 - The selected category color is softened automatically so text remains readable over the panel background.
+
+---
+
+## Microsoft Graph Permissions (Required for Copilot)
+
+This solution calls the Microsoft Graph Copilot Conversations beta endpoints. The SPFx package requests the following delegated Graph scopes:
+
+- `Sites.Read.All`
+- `Mail.Read`
+- `People.Read.All`
+- `OnlineMeetingTranscript.Read.All`
+- `Chat.Read`
+- `ChannelMessage.Read.All`
+- `ExternalItem.Read.All`
+
+After uploading the `.sppkg`, a SharePoint admin must approve these permissions in **SharePoint Admin Center -> Advanced -> API access**.
+
+If permissions are not approved, calls to `/beta/copilot/conversations` can fail with:
+
+- `code: unauthorized`
+- `Required scopes = [...]`
 
 ---
 
