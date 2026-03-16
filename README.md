@@ -144,7 +144,7 @@ This starts a local dev server and launches the SharePoint Workbench for testing
 | Package name           | `sovereignsp-stickynote-uat.sppkg`       |
 | Author                 | `Sovereign SP`                           |
 | Company URL            | `https://sovereignsp.com`                |
-| Github URL             | `https://github.com/aldo-mtz/`           |
+| Github URL             | `https://github.com/aldo-mtz/SovereignSP-UAT-StickyNotes` |
 | Component ID           | `5a1fcffd-dfeb-4844-b478-1feb4325a5a7`   |
 | SPFx version           | `1.20.0`                                 |
 | Solution version       | `1.6.2.0`                                |
