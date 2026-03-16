@@ -1,5 +1,7 @@
 # StickyNote UAT
 
+![StickyNote UAT showcase](assets/Gemini_Generated_Image_q0vtkzq0vtkzq0vt.png)
+
 Developed by **Sovereign SP**.
 Company website: https://sovereignsp.com
 
