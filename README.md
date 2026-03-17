@@ -40,6 +40,7 @@ Clicking the button opens a panel where the user can assign the feedback to a co
 The **Category** field is displayed as a row of color swatches — one per category defined in the `UATFeedbackCategories` list. Clicking a swatch selects that category and highlights it with a border; the selected category name is shown immediately to the right of the swatches. Clicking the same swatch again does not deselect it; use **Clear** to reset the form. The panel background color updates to a softened tint of the selected category color.
 
 ![Feedback submission panel](assets/image2.png)
+<img width="581" height="795" alt="image" src="https://github.com/user-attachments/assets/156c81cb-5223-46e0-bc13-122b8ddc053c" />
 
 ### Copilot AI summary (on-demand)
 
